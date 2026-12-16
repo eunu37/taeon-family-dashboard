@@ -497,13 +497,13 @@ table.simple tr:last-child td{border-bottom:0}
 /* ---------- calendar ---------- */
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .cal-month{font-size:19px;font-weight:900;letter-spacing:-0.02em}
-.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));--cg:5px;--cp:5px;--cb:calc(var(--cp) + 1px + var(--cg)/2 + 0.5px);gap:var(--cg)}
 .cal-dow{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:3px 0}
 .cal-dow.sun{color:#D9776A}.cal-dow.sat{color:#5E8FC4}
 .cal-cell{
   position:relative;min-height:64px;border-radius:12px;background:#FCF9F4;border:1px solid #F4ECE0;
-  padding:5px 5px 4px;display:flex;flex-direction:column;gap:3px;transition:.15s;text-align:left;
-  min-width:0;overflow:hidden;
+  padding:5px var(--cp,5px) 4px;display:flex;flex-direction:column;gap:3px;transition:.15s;text-align:left;
+  min-width:0;overflow:visible;
 }
 .cal-cell.other{opacity:.4}
 .cal-cell:hover{border-color:#EFD9BF;background:#FFFCF6}
@@ -513,6 +513,22 @@ table.simple tr:last-child td{border-bottom:0}
 .cal-cell.sun .cal-num{color:#D9776A}
 .cal-cell.sat .cal-num{color:#5E8FC4}
 .cal-events-in{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+/* 연속 일정 형광펜 바: 칸 사이 간격(--cg)·안쪽 여백(--cp)을 넘어 이어지도록 --cb만큼 양옆을 늘린다 */
+.cal-lanes{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}
+.ev-bar{
+  position:relative;display:block;box-sizing:border-box;min-width:0;
+  height:12px;line-height:12px;font-size:9.5px;font-weight:800;
+  border-radius:5px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ev-bar.is-empty{background:transparent!important;min-height:12px;padding:0;border-radius:0}
+.ev-bar.ext-l{margin-left:calc(-1 * var(--cb,5px));border-top-left-radius:0;border-bottom-left-radius:0}
+.ev-bar.ext-r{margin-right:calc(-1 * var(--cb,5px));border-top-right-radius:0;border-bottom-right-radius:0}
+.ev-bar.ev-ujin{background:#D8E8FF;color:#2F5E8E}
+.ev-bar.ev-eunwoo{background:#FFDDE9;color:#A8436A}
+.ev-bar.ev-taeon{background:#FFEFBF;color:#7A5A0C}
+.ev-bar.ev-family{background:#D6F2E2;color:#226B49}
+.ev-bar.ev-supp{background:#E7E0FF;color:#52428F}
+.cal-more{position:absolute;top:2px;right:4px;font-size:9px;font-weight:800;color:#A08B77;background:#FCF9F4;border-radius:6px;padding:0 3px;line-height:1.4}
 .cal-ev{font-size:9.5px;font-weight:700;padding:2px 4px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .ev-ujin{background:#E7F0FF;color:#3D6E9E}
 .ev-eunwoo{background:#FFEBF1;color:#B4587A}
@@ -638,7 +654,7 @@ table.simple tr:last-child td{border-bottom:0}
   .viewer-chip{flex:1;justify-content:center;padding:7px 6px;font-size:12px}
   .icon-btn em{display:none}
   .icon-btn{padding:9px 12px}
-  .cal-grid{gap:4px}
+  .cal-grid{--cg:4px;--cp:3px;gap:4px}
   .cal-ev{font-size:8.5px}
   .card{padding:15px 15px;border-radius:19px}
   .hero{padding:16px}
@@ -647,7 +663,9 @@ table.simple tr:last-child td{border-bottom:0}
   .hero-ring{width:86px;height:86px}
   .hero-ring .ring-label b{font-size:16px}
   .section-title h2{font-size:18px}
-  .cal-cell{min-height:52px;border-radius:9px;padding:4px 3px}
+  .cal-cell{min-height:52px;border-radius:9px;padding:4px var(--cp,3px)}
+  .ev-bar{height:11px;line-height:11px;font-size:8.5px;padding:0 3px}
+  .ev-bar.is-empty{min-height:11px}
   .cal-ev{font-size:8.5px;padding:1px 3px}
   .timer-dial{width:210px;height:210px}
   .timer-time{font-size:36px}
@@ -675,10 +693,14 @@ table.simple tr:last-child td{border-bottom:0}
 .mini-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
 .mini-head b{font-size:14.5px;font-weight:900;letter-spacing:-0.02em}
 .mini-head .btn{padding:4px 9px;border-radius:9px;font-size:14px;line-height:1.1}
-.cal-grid.mini{gap:3px}
+.cal-grid.mini{--cg:3px;--cp:1px;gap:3px}
 .cal-grid.mini .cal-dow{font-size:10px;padding:2px 0}
-.cal-grid.mini .cal-cell{min-height:34px;padding:3px 1px 2px;border-radius:9px;align-items:center;gap:2px;justify-content:flex-start}
+.cal-grid.mini .cal-cell{min-height:36px;padding:3px var(--cp,1px) 2px;border-radius:9px;align-items:center;gap:1px;justify-content:flex-start}
 .cal-grid.mini .cal-num{font-size:11px;line-height:1.1}
+.cal-grid.mini .cal-lanes{gap:2px;align-self:stretch;margin-top:1px}
+.cal-grid.mini .ev-bar{height:4px;line-height:4px;font-size:0;border-radius:2px;padding:0}
+.cal-grid.mini .ev-bar.is-empty{min-height:4px}
+.cal-grid.mini .cal-more{font-size:7.5px;top:0;right:2px;padding:0 2px}
 .cal-dots{display:flex;gap:2px;align-items:center;justify-content:center;height:6px}
 .cal-dot{width:4.5px;height:4.5px;border-radius:50%;background:#CDBDA9;display:inline-block}
 .cal-dot.ujin{background:#79A9DD}.cal-dot.eunwoo{background:#EC8FB2}.cal-dot.taeon{background:#E3B344}
@@ -774,6 +796,7 @@ select.input.mini{padding:6px 8px;font-size:11.5px;border-radius:9px;width:auto;
 .fam-sched-row{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;min-width:0}
 .fam-sched-row .d{flex:0 0 auto;font-size:9px;font-weight:800;color:#A9673A;background:#FFF1E4;border-radius:5px;padding:2px 5px}
 .fam-sched-row .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fam-sched-row .rng{flex:0 0 auto;font-size:9px;font-weight:800;color:#8A6A17;background:#FFF6DC;border-radius:5px;padding:2px 4px}
 .fam-note{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .fam-note .chip{font-size:10.5px;padding:4px 8px;cursor:pointer}
 .fam-note .chip:hover{background:#FFF3E7;color:#A9673A}
@@ -1797,19 +1820,21 @@ select.input.mini{padding:6px 8px;font-size:11.5px;border-radius:9px;width:auto;
         <div class="stack">
           <div class="card">
             <div class="card-head"><div class="card-title"><span class="ico">➕</span>일정 추가</div></div>
-            <form id="calForm">
+            <form id="calForm" novalidate>
               <div class="form-grid">
-                <div class="field"><label>날짜</label><input class="input" id="evDate" type="date"></div>
-                <div class="field"><label>누구</label>
-                  <select class="input" id="evWho">
-                    <option value="family">온 가족</option>
-                    <option value="ujin">우진</option>
-                    <option value="eunwoo">은우</option>
-                    <option value="taeon">태온</option>
-                  </select>
-                </div>
+                <div class="field"><label>시작일</label><input class="input" id="evDate" type="date"></div>
+                <div class="field"><label>종료일</label><input class="input" id="evEndDate" type="date"></div>
+              </div>
+              <div class="field mt10"><label>누구</label>
+                <select class="input" id="evWho">
+                  <option value="family">온 가족</option>
+                  <option value="ujin">우진</option>
+                  <option value="eunwoo">은우</option>
+                  <option value="taeon">태온</option>
+                </select>
               </div>
               <div class="field mt10"><label>일정</label><input class="input" id="evTitle" placeholder="예: 태온이 치과" maxlength="30" autocomplete="off"></div>
+              <div class="hint mt10">여러 날 이어지는 일정은 <b>종료일</b>을 바꿔 주세요. 18일~22일처럼 달력에 끊기지 않고 이어서 표시돼요.</div>
               <button class="btn primary wide mt14" type="submit">일정 저장</button>
             </form>
           </div>
@@ -1839,19 +1864,21 @@ select.input.mini{padding:6px 8px;font-size:11.5px;border-radius:9px;width:auto;
       </div>
       <button class="modal-close" type="button" data-close="homeEventModal">✕</button>
     </div>
-    <form id="homeEventForm">
+    <form id="homeEventForm" novalidate>
       <div class="form-grid">
-        <div class="field"><label>날짜</label><input class="input" id="homeEvDate" type="date"></div>
-        <div class="field"><label>누구</label>
-          <select class="input" id="homeEvWho">
-            <option value="family">온 가족</option>
-            <option value="ujin">우진</option>
-            <option value="eunwoo">은우</option>
-            <option value="taeon">태온</option>
-          </select>
-        </div>
+        <div class="field"><label>시작일</label><input class="input" id="homeEvDate" type="date"></div>
+        <div class="field"><label>종료일</label><input class="input" id="homeEvEndDate" type="date"></div>
+      </div>
+      <div class="field mt10"><label>누구</label>
+        <select class="input" id="homeEvWho">
+          <option value="family">온 가족</option>
+          <option value="ujin">우진</option>
+          <option value="eunwoo">은우</option>
+          <option value="taeon">태온</option>
+        </select>
       </div>
       <div class="field mt10"><label>일정</label><input class="input" id="homeEvTitle" placeholder="예: 태온이 치과" maxlength="30" autocomplete="off"></div>
+      <div class="hint mt10">여러 날 이어지는 일정은 <b>종료일</b>을 바꿔 주세요. 시작일만 넣으면 하루 일정이 돼요.</div>
       <button class="btn primary wide mt14" type="submit" id="hevSubmit">일정 저장</button>
     </form>
   </div>
@@ -3405,25 +3432,27 @@ function renderHomeCal() {
   var html = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) {
     return '<div class="cal-dow ' + (i === 0 ? 'sun' : (i === 6 ? 'sat' : '')) + '">' + w + '</div>';
   }).join('');
-  for (var i = 0; i < 42; i++) {
-    var d = addDays(start, i), ds = isoDate(d);
-    var evs = eventsOn(ds);
-    var supps = pendingSupplements(ds);
-    var cats = [];
-    evs.forEach(function (e) {
-      var c = e.cat || e.who || 'family';
-      if (cats.indexOf(c) < 0) cats.push(c);
-    });
-    if (supps.length && cats.indexOf('supp') < 0) cats.push('supp');
-    var dots = cats.slice(0, 3).map(function (c) { return '<i class="cal-dot ' + c + '"></i>'; }).join('');
-    var cnt = evs.length + supps.length;
-    html += '<button class="cal-cell ' + (d.getMonth() !== m ? 'other ' : '') +
-      (d.getDay() === 0 ? 'sun ' : '') + (d.getDay() === 6 ? 'sat ' : '') +
-      (ds === today ? 'is-today ' : '') + (ds === ui.homeCalSel ? 'is-selected' : '') +
-      '" data-action="home-cal-day" data-date="' + ds + '" type="button" aria-label="' +
-      korDate(d, true) + (cnt ? ' 일정 ' + cnt + '개' : ' 일정 없음') + '">' +
-      '<span class="cal-num">' + d.getDate() + '</span>' +
-      '<span class="cal-dots">' + dots + '</span></button>';
+  for (var w = 0; w < 6; w++) {
+    var days = [], dates = [];
+    for (var i = 0; i < 7; i++) { var d0 = addDays(start, w * 7 + i); days.push(isoDate(d0)); dates.push(d0); }
+    var lay = calWeekLayout(days, 2);
+    for (var j = 0; j < 7; j++) {
+      var d = dates[j], ds = days[j];
+      var cnt = eventsOn(ds).length + pendingSupplements(ds).length;
+      var lanes = '';
+      for (var l = 0; l < 2; l++) {
+        var it = lay.bars[j][l];
+        lanes += it ? evBarHTML(it, j, ds, false) : '<span class="ev-bar is-empty"></span>';
+      }
+      var more = lay.hidden[j] ? '<span class="cal-more">+' + lay.hidden[j] + '</span>' : '';
+      html += '<button class="cal-cell ' + (d.getMonth() !== m ? 'other ' : '') +
+        (d.getDay() === 0 ? 'sun ' : '') + (d.getDay() === 6 ? 'sat ' : '') +
+        (ds === today ? 'is-today ' : '') + (ds === ui.homeCalSel ? 'is-selected' : '') +
+        '" data-action="home-cal-day" data-date="' + ds + '" type="button" aria-label="' +
+        korDate(d, true) + (cnt ? ' 일정 ' + cnt + '개' : ' 일정 없음') + '">' +
+        '<span class="cal-num">' + d.getDate() + '</span>' + more +
+        '<span class="cal-lanes">' + lanes + '</span></button>';
+    }
   }
   grid.innerHTML = html;
 }
@@ -3434,17 +3463,30 @@ function homeScheduleItems() {
   var end = isoDate(addDays(parseISO(today), 6));
   var out = [];
   (state.events || []).forEach(function (e) {
-    if (e.date >= today && e.date <= end) {
-      out.push({ kind: 'event', date: e.date, title: e.title, who: e.who || e.cat || 'family', id: e.id });
-    }
+    var en = eventEndDate(e);
+    if (en < today || e.date > end) return;   /* 7일 안에 걸쳐 있는 일정은 계속 보여 준다 */
+    out.push({ kind: 'event', date: e.date, startDate: e.date, endDate: en, title: e.title, who: e.who || e.cat || 'family', id: e.id });
   });
   (state.supplements || []).forEach(function (s) {
     if (!s.done && s.date >= today && s.date <= end) {
-      out.push({ kind: 'supp', date: s.date, title: '보충 · ' + s.label, who: '', id: s.id });
+      out.push({ kind: 'supp', date: s.date, startDate: s.date, endDate: s.date, title: '보충 · ' + s.label, who: '', id: s.id });
     }
   });
-  out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  out.sort(function (a, b) {
+    var ak = (a.date < today ? today : a.date), bk = (b.date < today ? today : b.date);
+    if (ak !== bk) return ak < bk ? -1 : 1;
+    return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
+  });
   return out;
+}
+/* 7일 목록 왼쪽 라벨: 오늘/내일/진행 중/D-3 */
+function itemWhenLabel(x) {
+  var s = x.startDate || x.date, en = x.endDate || x.date;
+  var today = todayISO();
+  if (en > s && s <= today && today <= en) return '진행 중';
+  if (en > s && s > today) return 'D-' + Math.round((parseISO(s).getTime() - parseISO(today).getTime()) / 86400000);
+  if (en > s) return '지난 일정';
+  return ddayLabel(x.date);
 }
 
 function schedAvatars(who) {
@@ -3464,7 +3506,7 @@ function renderHomeSchedule() {
   if (cntEl) cntEl.textContent = items.length ? items.length + '개' : '일정 없음';
   var head = '';
   if (sel !== today) {
-    var selEvs = state.events.filter(function (e) { return e.date === sel; });
+    var selEvs = eventsOn(sel);
     head = '<div class="sched-sel"><span>선택한 날 <b>' + korDate(parseISO(sel), true) + '</b> · 일정 ' + selEvs.length + '개</span>' +
       '<button class="link-btn" data-action="home-cal-today" type="button">7일 보기</button></div>';
   }
@@ -3474,11 +3516,16 @@ function renderHomeSchedule() {
   }
   el.innerHTML = head + items.map(function (x) {
     var dd = parseISO(x.date);
-    return '<div class="sched-item' + (x.date === sel ? ' is-hl' : '') + '">' +
-      '<span class="sched-when">' + ddayLabel(x.date) + '</span>' +
+    var xEnd = x.endDate || x.date;
+    var inSel = x.date <= sel && sel <= xEnd;
+    var meta = xEnd > x.date
+      ? shortRange(x.date, xEnd) + ' · ' + daySpanCount(x.date, xEnd) + '일 일정'
+      : korDate(dd) + ' (' + DOW[dd.getDay()] + ')';
+    return '<div class="sched-item' + (inSel ? ' is-hl' : '') + '">' +
+      '<span class="sched-when">' + itemWhenLabel(x) + '</span>' +
       '<div class="sched-body">' +
       '<div class="sched-title">' + esc(x.title) + '</div>' +
-      '<div class="sched-meta">' + korDate(dd) + ' (' + DOW[dd.getDay()] + ')' + (x.kind === 'supp' ? ' · 주말 보충' : '') + '</div></div>' +
+      '<div class="sched-meta">' + meta + (x.kind === 'supp' ? ' · 주말 보충' : '') + '</div></div>' +
       (x.who ? schedAvatars(x.who) : '') +
       (x.kind === 'event'
         ? '<span class="sched-acts">' +
@@ -3803,7 +3850,7 @@ function renderFamilyCards() {
       '</div>';
 
     var evs = (state.events || []).filter(function (e) {
-      return e.date === today && (e.who === key || e.who === 'family' || e.cat === key);
+      return e.date <= today && today <= eventEndDate(e) && (e.who === key || e.who === 'family' || e.cat === key);
     });
     var unread = unreadTotal(key);
     blocks += '<div class="fam-block">' +
@@ -3812,7 +3859,9 @@ function renderFamilyCards() {
       (evs.length
         ? '<div class="fam-sched">' + evs.slice(0, 3).map(function (e) {
           var who = e.who === 'family' ? '가족' : (FAMILY[e.who] ? FAMILY[e.who].name : '가족');
-          return '<div class="fam-sched-row"><span class="d">' + esc(who) + '</span><span class="t">' + esc(e.title) + '</span></div>';
+          var en = eventEndDate(e);
+          return '<div class="fam-sched-row"><span class="d">' + esc(who) + '</span><span class="t">' + esc(e.title) + '</span>' +
+            (en > e.date ? '<span class="rng">' + shortRange(e.date, en) + '</span>' : '') + '</div>';
         }).join('') + '</div>'
         : '<div class="fam-empty">오늘은 따로 잡힌 일정이 없어요.</div>') +
       '<div class="fam-note">' +
@@ -5058,28 +5107,67 @@ var CAT_META = {
   taeon: { label: '태온', cls: 'ev-taeon' },
   family: { label: '가족', cls: 'ev-family' }
 };
+/* ---------- 연속 일정 도우미 ----------
+   일정은 { id, date, title, who, cat, endDate? } 형태.
+   endDate가 없거나 date 이하이면 하루 일정으로 본다(기존 기록과 그대로 호환). */
+function eventEndDate(e) {
+  if (!e || !e.date) return '';
+  var end = e.endDate || '';
+  return end > e.date ? end : e.date;
+}
+function isRangeEvent(e) { return !!e && eventEndDate(e) > e.date; }
+function shortMD(ds) { var d = parseISO(ds); return (d.getMonth() + 1) + '/' + d.getDate(); }
+function shortRange(s, en) { return (!en || en <= s) ? '' : shortMD(s) + ' ~ ' + shortMD(en); }
+function daySpanCount(s, en) {
+  if (!en || en <= s) return 1;
+  return Math.round((parseISO(en).getTime() - parseISO(s).getTime()) / 86400000) + 1;
+}
+/* '12/18 ~ 12/22 · 5일 · 진행 중' 같은 한 줄 설명 */
+function rangeMetaText(s, en) {
+  if (!en || en <= s) return '';
+  var out = shortRange(s, en) + ' · ' + daySpanCount(s, en) + '일';
+  var today = todayISO();
+  if (s <= today && today <= en) out += ' · 진행 중';
+  return out;
+}
 function eventsOn(dateStr) {
-  return state.events.filter(function (e) { return e.date === dateStr; });
+  return (state.events || []).filter(function (e) { return e.date <= dateStr && dateStr <= eventEndDate(e); });
 }
 function upcomingItems() {
   var today = todayISO();
   var out = [];
-  state.events.forEach(function (e) {
-    if (e.date >= today) out.push({ kind: 'event', date: e.date, title: e.title, cat: e.cat, id: e.id, who: e.who });
+  (state.events || []).forEach(function (e) {
+    var en = eventEndDate(e);
+    if (en < today) return;      /* 이미 끝난 일정은 빼고, 오늘까지 이어지는 일정은 남긴다 */
+    out.push({
+      kind: 'event', date: e.date, startDate: e.date, endDate: en,
+      sortDate: (e.date < today ? today : e.date),
+      title: e.title, cat: e.cat, id: e.id, who: e.who
+    });
   });
-  state.supplements.forEach(function (s) {
-    if (s.date >= today && !s.done) out.push({ kind: 'supp', date: s.date, title: s.label, cat: 'supp', id: s.id });
+  (state.supplements || []).forEach(function (s) {
+    if (s.date >= today && !s.done) out.push({ kind: 'supp', date: s.date, startDate: s.date, endDate: s.date, sortDate: s.date, title: s.label, cat: 'supp', id: s.id });
   });
-  out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  out.sort(function (a, b) {
+    var ak = a.sortDate || a.date, bk = b.sortDate || b.date;
+    if (ak !== bk) return ak < bk ? -1 : 1;
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return 0;
+  });
   return out;
 }
 function upcomingRowHTML(x) {
   var d = parseISO(x.date);
   var cm = CAT_META[x.cat] || CAT_META.family;
+  var meta = x.kind === 'supp'
+    ? ddayLabel(x.date) + ' · 주말 보충'
+    : (rangeMetaText(x.startDate || x.date, x.endDate || x.date)
+      ? cm.label + ' · ' + rangeMetaText(x.startDate || x.date, x.endDate || x.date)
+      : ddayLabel(x.date) + ' · ' + cm.label);
   return '<div class="upcoming-item">' +
     '<div class="date-badge"><b>' + d.getDate() + '</b><small>' + (d.getMonth() + 1) + '월</small></div>' +
     '<div style="flex:1;min-width:0"><div class="item-title">' + esc(x.title) + '</div>' +
-    '<div class="item-meta">' + ddayLabel(x.date) + ' · ' + (x.kind === 'supp' ? '주말 보충' : cm.label) + '</div></div>' +
+    '<div class="item-meta">' + meta + '</div></div>' +
     (x.kind === 'event'
       ? '<span class="item-acts">' +
         '<button class="act-btn" data-action="event-edit" data-id="' + x.id + '" type="button" aria-label="일정 수정"><i class="em">✏️</i><span class="lbl">수정</span></button>' +
@@ -5089,38 +5177,112 @@ function upcomingRowHTML(x) {
     '</div>';
 }
 
+/* ---------- 연속 일정 레인(형광펜 바) 배치 ----------
+   주(일~토) 단위로 일정을 레인에 나누어 담아, 같은 레인의 날짜 칸들이
+   서로 이어지는 하나의 막대처럼 보이게 한다. */
+function calMaxLanes() {
+  var grid = $('#calGrid');
+  var gw = grid ? grid.clientWidth : 0;
+  var cell = gw > 0 ? (gw / 7) : ((window.innerWidth || 1024) * 0.45);
+  return cell < 64 ? 2 : 3;   /* 칸이 좁으면 두 줄까지만 */
+}
+function calWeekItems(weekDays) {
+  var first = weekDays[0], last = weekDays[6];
+  var items = [];
+  (state.events || []).forEach(function (e) {
+    var en = eventEndDate(e);
+    if (en < first || e.date > last) return;
+    items.push({ id: e.id, title: e.title, cat: e.cat || e.who || 'family', s: e.date, en: en, kind: 'event' });
+  });
+  weekDays.forEach(function (ds) {
+    pendingSupplements(ds).forEach(function (s) {
+      items.push({ id: s.id, title: '보충 ' + (s.label || ''), cat: 'supp', s: ds, en: ds, kind: 'supp' });
+    });
+  });
+  /* 긴 일정부터 앞 레인에 놓고, 겹치는 일정은 다음 레인으로 밀어낸다. */
+  items.sort(function (a, b) {
+    if (a.s !== b.s) return a.s < b.s ? -1 : 1;
+    if (a.en !== b.en) return a.en > b.en ? -1 : 1;
+    return String(a.title) < String(b.title) ? -1 : 1;
+  });
+  var lanes = [];
+  items.forEach(function (it) {
+    var lane = -1;
+    for (var i = 0; i < lanes.length; i++) {
+      var free = true;
+      for (var j = 0; j < lanes[i].length; j++) {
+        var o = lanes[i][j];
+        if (!(o.en < it.s || o.s > it.en)) { free = false; break; }
+      }
+      if (free) { lane = i; break; }
+    }
+    if (lane < 0) { lane = lanes.length; lanes.push([]); }
+    it.lane = lane;
+    lanes[lane].push(it);
+  });
+  return { items: items, laneCount: lanes.length };
+}
+function calWeekLayout(weekDays, maxLanes) {
+  var lay = calWeekItems(weekDays);
+  var bars = [];          /* bars[요일][레인] = 일정 | null */
+  var hidden = [0, 0, 0, 0, 0, 0, 0];
+  var i, l;
+  for (i = 0; i < 7; i++) {
+    bars.push([]);
+    for (l = 0; l < maxLanes; l++) bars[i].push(null);
+  }
+  lay.items.forEach(function (it) {
+    for (var d = 0; d < 7; d++) {
+      if (it.s <= weekDays[d] && weekDays[d] <= it.en) {
+        if (it.lane < maxLanes) bars[d][it.lane] = it; else hidden[d]++;
+      }
+    }
+  });
+  return { bars: bars, hidden: hidden, laneCount: lay.laneCount };
+}
+function evBarHTML(it, dayIdx, ds, withText) {
+  var cls = it.cat === 'supp' ? 'ev-supp' : ((CAT_META[it.cat] || CAT_META.family).cls);
+  var contL = it.s < ds, contR = it.en > ds;
+  /* 주가 바뀌는 앞뒤 칸에서는 잘라서 둥글게 마무리한다. */
+  var extL = contL && dayIdx > 0, extR = contR && dayIdx < 6;
+  var tip = it.title + (it.en > it.s ? ' (' + shortRange(it.s, it.en) + ')' : '');
+  var text = (withText && (!contL || dayIdx === 0)) ? esc(it.title) : '';
+  return '<span class="ev-bar ' + cls + (extL ? ' ext-l' : '') + (extR ? ' ext-r' : '') +
+    '" title="' + esc(tip) + '">' + text + '</span>';
+}
+
 function renderCalendar() {
   var y = ui.calY, m = ui.calM;
   var el = $('#calMonth');
   if (el) el.textContent = y + '년 ' + (m + 1) + '월';
 
   var first = new Date(y, m, 1);
-  var startPad = first.getDay();
-  var gridStart = addDays(first, -startPad);
-  var cells = [];
-  for (var i = 0; i < 42; i++) {
-    var d = addDays(gridStart, i);
-    var ds = isoDate(d);
-    var isOther = d.getMonth() !== m;
-    var isToday = ds === todayISO();
-    var evs = eventsOn(ds);
-    var supps = pendingSupplements(ds);
-    var chips = evs.slice(0, 2).map(function (e) {
-      var cm2 = CAT_META[e.cat] || CAT_META.family;
-      return '<span class="cal-ev ' + cm2.cls + '">' + esc(e.title) + '</span>';
-    }).join('');
-    if (supps.length) chips += '<span class="cal-ev ev-supp">보충 ' + supps.length + '</span>';
-    if (evs.length + supps.length > 2) chips += '<span class="cal-ev" style="background:#F6EFE5;color:#A08B77">+' + (evs.length + supps.length - 2) + '</span>';
-    cells.push('<button class="cal-cell ' + (isOther ? 'other ' : '') + (d.getDay() === 0 ? 'sun ' : '') + (d.getDay() === 6 ? 'sat ' : '') +
-      (isToday ? 'is-today ' : '') + (ds === ui.calSel ? 'is-selected' : '') + '" data-action="cal-day" data-date="' + ds + '" type="button">' +
-      '<span class="cal-num">' + d.getDate() + '</span><span class="cal-events-in">' + chips + '</span></button>');
+  var gridStart = addDays(first, -first.getDay());
+  var maxLanes = calMaxLanes();
+  var html = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) {
+    return '<div class="cal-dow ' + (i === 0 ? 'sun' : (i === 6 ? 'sat' : '')) + '">' + w + '</div>';
+  }).join('');
+  for (var w = 0; w < 6; w++) {
+    var days = [], dates = [];
+    for (var i = 0; i < 7; i++) { var d0 = addDays(gridStart, w * 7 + i); days.push(isoDate(d0)); dates.push(d0); }
+    var lay = calWeekLayout(days, maxLanes);
+    for (var j = 0; j < 7; j++) {
+      var d = dates[j], ds = days[j], lanes = '';
+      var isOther = d.getMonth() !== m;
+      var isToday = ds === todayISO();
+      for (var l = 0; l < maxLanes; l++) {
+        var it = lay.bars[j][l];
+        lanes += it ? evBarHTML(it, j, ds, true) : '<span class="ev-bar is-empty"></span>';
+      }
+      var more = lay.hidden[j] ? '<span class="cal-more">+' + lay.hidden[j] + '</span>' : '';
+      html += '<button class="cal-cell ' + (isOther ? 'other ' : '') + (d.getDay() === 0 ? 'sun ' : '') + (d.getDay() === 6 ? 'sat ' : '') +
+        (isToday ? 'is-today ' : '') + (ds === ui.calSel ? 'is-selected' : '') + '" data-action="cal-day" data-date="' + ds + '" type="button">' +
+        '<span class="cal-num">' + d.getDate() + '</span>' + more +
+        '<span class="cal-lanes">' + lanes + '</span></button>';
+    }
   }
   el = $('#calGrid');
-  if (el) {
-    el.innerHTML = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) {
-      return '<div class="cal-dow ' + (i === 0 ? 'sun' : (i === 6 ? 'sat' : '')) + '">' + w + '</div>';
-    }).join('') + cells.join('');
-  }
+  if (el) el.innerHTML = html;
 
   el = $('#calSelectedLabel');
   if (el) {
@@ -5153,9 +5315,13 @@ function renderCalendar() {
     } else {
       el.innerHTML = dayHead + '<div class="stack">' + dayEvs.map(function (e) {
         var cm = CAT_META[e.cat] || CAT_META.family;
+        var en = eventEndDate(e);
+        var meta = en > e.date
+          ? '<div class="item-meta">' + shortRange(e.date, en) + ' · ' + daySpanCount(e.date, en) + '일 중 ' + daySpanCount(e.date, ui.calSel) + '일째</div>'
+          : '';
         return '<div class="upcoming-item">' +
           '<span class="chip line">' + cm.label + '</span>' +
-          '<div style="flex:1;min-width:0"><div class="item-title">' + esc(e.title) + '</div></div>' +
+          '<div style="flex:1;min-width:0"><div class="item-title">' + esc(e.title) + '</div>' + meta + '</div>' +
           '<span class="item-acts">' +
           '<button class="act-btn" data-action="event-edit" data-id="' + e.id + '" type="button" aria-label="일정 수정"><i class="em">✏️</i><span class="lbl">수정</span></button>' +
           '<button class="act-btn del" data-action="event-del" data-id="' + e.id + '" type="button" aria-label="일정 삭제"><i class="em">🗑️</i><span class="lbl">삭제</span></button>' +
@@ -5164,8 +5330,7 @@ function renderCalendar() {
     }
   }
 
-  var evd = $('#evDate');
-  if (evd && !evd.value) evd.value = ui.calSel;
+  if ($('#evDate') && !$('#evDate').value) setEventStart('cal', ui.calSel);
 }
 
 /* ---------- 전체 ---------- */
@@ -6433,8 +6598,7 @@ document.addEventListener('click', function (e) {
       break;
     case 'cal-day':
       ui.calSel = el.getAttribute('data-date');
-      var evd = $('#evDate');
-      if (evd) evd.value = ui.calSel;
+      setEventStart('cal', ui.calSel);
       renderCalendar();
       break;
     /* ---------- 공용 홈 ---------- */
@@ -6460,8 +6624,6 @@ document.addEventListener('click', function (e) {
       break;
     case 'home-ev-open': {
       resetEventForm();
-      var hed = $('#homeEvDate');
-      if (hed) hed.value = ui.homeCalSel || todayISO();
       openModal('homeEventModal');
       var het = $('#homeEvTitle');
       if (het) setTimeout(function () { try { het.focus(); } catch (e) { } }, 120);
@@ -6534,10 +6696,45 @@ function scrollToEl(el) {
   try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
 }
 
+/* ---------- 일정 폼: 시작일 · 종료일 ----------
+   which: 'cal'(달력 탭 폼) 또는 'home'(홈 +일정 추가 모달) */
+function eventFormEls(which) {
+  return which === 'cal'
+    ? { start: '#evDate', end: '#evEndDate' }
+    : { start: '#homeEvDate', end: '#homeEvEndDate' };
+}
+/* 폼을 통째로 채운다(수정할 때는 기존 기간을 그대로) */
+function setEventRange(which, start, end) {
+  var f = eventFormEls(which), sEl = $(f.start), eEl = $(f.end);
+  if (sEl) { sEl.value = start; sEl.setAttribute('data-prev', start); }
+  if (eEl) { eEl.min = start; eEl.value = end || start; }
+}
+/* 시작일만 바꿀 때: 종료일이 비었거나 시작일보다 앞이면 같이 맞춘다.
+   종료일을 고친 적이 있으면(처음 값과 다르면) 그대로 둔다. */
+function setEventStart(which, value) {
+  var f = eventFormEls(which), sEl = $(f.start), eEl = $(f.end);
+  if (!sEl) return;
+  var prev = sEl.getAttribute('data-prev') || '';
+  sEl.value = value;
+  sEl.setAttribute('data-prev', value);
+  if (!eEl) return;
+  eEl.min = value;
+  if (!eEl.value || eEl.value < value || (prev && eEl.value === prev)) eEl.value = value;
+}
+function eventSavedText(start, end) {
+  var s = parseISO(start);
+  var base = (s.getMonth() + 1) + '월 ' + s.getDate() + '일';
+  if (end && end > start) {
+    var e = parseISO(end);
+    return base + ' ~ ' + (e.getMonth() + 1) + '월 ' + e.getDate() + '일(' + daySpanCount(start, end) + '일) 일정을 넣었어요';
+  }
+  return base + ' 일정을 넣었어요';
+}
+
 function resetEventForm() {
   ui.eventEditId = null;
-  var d = $('#homeEvDate');
-  if (d) d.value = ui.homeCalSel || todayISO();
+  var start = ui.homeCalSel || todayISO();
+  setEventRange('home', start, start);
   var w = $('#homeEvWho');
   if (w) w.value = 'family';
   var t = $('#homeEvTitle');
@@ -6554,8 +6751,7 @@ function openEventEditor(id) {
   var ev = findEventById(id);
   if (!ev) { toast('일정을 찾지 못했어요.'); return; }
   ui.eventEditId = ev.id;
-  var d = $('#homeEvDate');
-  if (d) d.value = ev.date;
+  setEventRange('home', ev.date, eventEndDate(ev));
   var w = $('#homeEvWho');
   if (w) w.value = ev.who || ev.cat || 'family';
   var t = $('#homeEvTitle');
@@ -6694,6 +6890,12 @@ document.addEventListener('submit', function (e) {
     e.preventDefault();
     var hTitle = (($('#homeEvTitle') || {}).value || '').trim();
     var hDate = ($('#homeEvDate') || {}).value || ui.homeCalSel || todayISO();
+    var hEnd = ($('#homeEvEndDate') || {}).value || hDate;
+    if (hEnd < hDate) {
+      hEnd = hDate;
+      var hEndEl = $('#homeEvEndDate');
+      if (hEndEl) hEndEl.value = hDate;
+    }
     var hWho = ($('#homeEvWho') || {}).value || 'family';
     if (!hTitle) { toast('일정 이름을 적어 주세요.'); return; }
     var hEdit = ui.eventEditId ? findEventById(ui.eventEditId) : null;
@@ -6702,8 +6904,11 @@ document.addEventListener('submit', function (e) {
       hEdit.title = hTitle;
       hEdit.who = hWho;
       hEdit.cat = hWho;
+      if (hEnd > hDate) hEdit.endDate = hEnd; else delete hEdit.endDate;
     } else {
-      state.events.push({ id: uid(), date: hDate, title: hTitle, who: hWho, cat: hWho });
+      var hNew = { id: uid(), date: hDate, title: hTitle, who: hWho, cat: hWho };
+      if (hEnd > hDate) hNew.endDate = hEnd;
+      state.events.push(hNew);
     }
     var hd = parseISO(hDate);
     ui.homeCalY = hd.getFullYear();
@@ -6712,15 +6917,13 @@ document.addEventListener('submit', function (e) {
     ui.calY = hd.getFullYear();
     ui.calM = hd.getMonth();
     ui.calSel = hDate;
-    var homeEvDateEl = $('#homeEvDate');
-    if (homeEvDateEl) homeEvDateEl.value = hDate;
-    var calEvDateEl = $('#evDate');
-    if (calEvDateEl) calEvDateEl.value = hDate;
     closeModal('homeEventModal');
     resetEventForm();
+    /* 달력 탭 폼은 다음 일정을 바로 넣을 수 있게 하루짜리로 되돌려 둔다 */
+    setEventRange('cal', hDate, hDate);
     touch();
     renderAll();
-    toast(hEdit ? '✏️ 일정을 수정했어요' : '📅 ' + (hd.getMonth() + 1) + '월 ' + hd.getDate() + '일 일정을 넣었어요');
+    toast(hEdit ? '✏️ 일정을 수정했어요' : '📅 ' + eventSavedText(hDate, hEnd));
     return;
   }
   if (form.id === 'routineModalForm') {
@@ -6859,23 +7062,44 @@ document.addEventListener('submit', function (e) {
     e.preventDefault();
     var evTitle = (($('#evTitle') || {}).value || '').trim();
     var evDate = ($('#evDate') || {}).value || ui.calSel;
+    var evEnd = ($('#evEndDate') || {}).value || evDate;
+    if (evEnd < evDate) {
+      evEnd = evDate;
+      var evEndEl = $('#evEndDate');
+      if (evEndEl) evEndEl.value = evDate;
+    }
     var evWho = ($('#evWho') || {}).value || 'family';
     if (!evTitle) { toast('일정 이름을 적어 주세요.'); return; }
-    state.events.push({ id: uid(), date: evDate, title: evTitle, who: evWho, cat: evWho });
+    var newEv = { id: uid(), date: evDate, title: evTitle, who: evWho, cat: evWho };
+    if (evEnd > evDate) newEv.endDate = evEnd;
+    state.events.push(newEv);
     $('#evTitle').value = '';
     var d = parseISO(evDate);
     ui.calY = d.getFullYear();
     ui.calM = d.getMonth();
     ui.calSel = evDate;
+    setEventRange('cal', evDate, evDate);
     touch();
     renderAll();
-    toast('📅 일정을 저장했어요');
+    toast('📅 ' + eventSavedText(evDate, evEnd));
     return;
   }
 });
 
 /* ---------- 입력 이벤트 ---------- */
 document.addEventListener('input', function (e) {
+  var tgt = e.target;
+  /* 일정 시작일을 고르면 종료일을 따라 맞춘다(종료일을 고친 적이 없을 때만) */
+  if (tgt && (tgt.id === 'evDate' || tgt.id === 'homeEvDate')) {
+    var which = tgt.id === 'evDate' ? 'cal' : 'home';
+    var f = eventFormEls(which), endEl = $(f.end);
+    var prev = tgt.getAttribute('data-prev') || '';
+    if (endEl && tgt.value) {
+      endEl.min = tgt.value;
+      if (!endEl.value || endEl.value < tgt.value || (prev && endEl.value === prev)) endEl.value = tgt.value;
+    }
+    tgt.setAttribute('data-prev', tgt.value);
+  }
   if (e.target && (e.target.id === 'planStart' || e.target.id === 'planEnd')) {
     renderStudy();
   }
@@ -7193,6 +7417,11 @@ function init() {
   renderStudyDays();
   syncHeaderVar();
   window.addEventListener('resize', syncHeaderVar);
+  var calResizeT = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(calResizeT);
+    calResizeT = setTimeout(function () { renderCalendar(); renderHomeCal(); }, 180);
+  });
   renderAll();
   startSync();
   if (invited) toast('🔗 가족 연결 링크로 동기화를 시작했어요. 잠시만 기다려 주세요.', 3600);
